@@ -1,0 +1,160 @@
+import csv
+import statistics
+
+# -------------------------------------------------------
+# HEADER + MENU  (TASK 1)
+# -------------------------------------------------------
+
+print("=======================================")
+print("      GRADEBOOK ANALYZER - PYTHON      ")
+print("=======================================\n")
+
+def show_menu():
+    print("\nChoose an option:")
+    print("1. Enter student marks manually")
+    print("2. Load marks from CSV")
+    print("3. Exit")
+
+# -------------------------------------------------------
+# TASK 2 – DATA ENTRY OR CSV IMPORT
+# -------------------------------------------------------
+
+def load_manual_data():
+    marks = {}
+    n = int(input("How many students? "))
+    for _ in range(n):
+        name = input("Enter student name: ")
+        score = float(input(f"Enter marks for {name}: "))
+        marks[name] = score
+    return marks
+
+def load_csv_data():
+    marks = {}
+    filename = input("Enter CSV file name: ")
+    try:
+        with open(filename, "r") as f:
+            reader = csv.reader(f)
+            next(reader)  # skip header
+            for row in reader:
+                name, score = row
+                marks[name] = float(score)
+    except FileNotFoundError:
+        print("CSV file not found!")
+    return marks
+
+# -------------------------------------------------------
+# TASK 3 – STATISTICAL FUNCTIONS
+# -------------------------------------------------------
+
+def calculate_average(marks):
+    return sum(marks.values()) / len(marks)
+
+def calculate_median(marks):
+    return statistics.median(marks.values())
+
+def find_max_score(marks):
+    return max(marks.values())
+
+def find_min_score(marks):
+    return min(marks.values())
+
+# -------------------------------------------------------
+# TASK 4 – GRADE ASSIGNMENT
+# -------------------------------------------------------
+
+def assign_grades(marks):
+    grades = {}
+    for name, score in marks.items():
+        if score >= 90:
+            grade = "A"
+        elif score >= 80:
+            grade = "B"
+        elif score >= 70:
+            grade = "C"
+        elif score >= 60:
+            grade = "D"
+        else:
+            grade = "F"
+        grades[name] = grade
+    return grades
+
+def count_grade_distribution(grades):
+    dist = {"A":0, "B":0, "C":0, "D":0, "F":0}
+    for g in grades.values():
+        dist[g] += 1
+    return dist
+
+# -------------------------------------------------------
+# TASK 5 – PASS / FAIL FILTER
+# -------------------------------------------------------
+
+def get_pass_fail_lists(marks):
+    passed = [name for name, s in marks.items() if s >= 40]
+    failed = [name for name, s in marks.items() if s < 40]
+    return passed, failed
+
+# -------------------------------------------------------
+# TASK 6 – RESULT TABLE + USER LOOP
+# -------------------------------------------------------
+
+def print_table(marks, grades):
+    print("\nName\t\tMarks\tGrade")
+    print("-----------------------------------------")
+    for name in marks:
+        print(f"{name}\t\t{marks[name]}\t{grades[name]}")
+
+# MAIN LOOP
+while True:
+    show_menu()
+    choice = input("Enter choice: ")
+
+    if choice == "1":
+        marks = load_manual_data()
+
+    elif choice == "2":
+        marks = load_csv_data()
+
+    elif choice == "3":
+        print("Exiting program...")
+        break
+
+    else:
+        print("Invalid choice. Try again.")
+        continue
+
+    if not marks:
+        print("No data found. Try again.")
+        continue
+
+    # STATISTICS
+    avg = calculate_average(marks)
+    med = calculate_median(marks)
+    max_score = find_max_score(marks)
+    min_score = find_min_score(marks)
+
+    print("\n===== STATISTICAL SUMMARY =====")
+    print(f"Average Marks: {avg:.2f}")
+    print(f"Median Marks: {med}")
+    print(f"Highest Marks: {max_score}")
+    print(f"Lowest Marks: {min_score}")
+
+    # GRADES
+    grades = assign_grades(marks)
+    dist = count_grade_distribution(grades)
+
+    print("\n===== GRADE DISTRIBUTION =====")
+    for g, c in dist.items():
+        print(f"{g}: {c} students")
+
+    # PASS/FAIL
+    passed, failed = get_pass_fail_lists(marks)
+    print("\nPassed Students:", passed)
+    print("Failed Students:", failed)
+
+    # PRINT TABLE
+    print_table(marks, grades)
+
+    # REPEAT OR EXIT
+    again = input("\nRun again? (y/n): ")
+    if again.lower() != 'y':
+        break
